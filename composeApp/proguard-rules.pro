@@ -1,0 +1,5 @@
+-keep class app.yorsh.** { *; }
+-keep class org.jaudiotagger.** { *; }
+-dontwarn org.jaudiotagger.**
+-dontwarn kotlinx.**
+-dontwarn io.ktor.**
