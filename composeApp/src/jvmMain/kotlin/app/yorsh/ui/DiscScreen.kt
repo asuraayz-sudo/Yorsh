@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -94,19 +95,21 @@ fun DiscScreen(
         }
     }
 
+    val listState = rememberLazyListState()
+    val hazeState = rememberFrostedState()
+    val collapse = rememberHeaderCollapse(listState)
+
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            TopBar(
-                title = "Disco",
-                subtitle = folder?.name ?: disc.name,
-                onBack = onBack,
-                actions = {
-                    CircleButton(Icons.Rounded.Add, { addAudio() }, size = 42.dp, filled = true)
-                }
-            )
+        Box(Modifier.fillMaxSize().frostSource(hazeState)) {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, bottom = 30.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = HeaderContentTopPadding,
+                    bottom = 30.dp
+                )
             ) {
                 item {
                     DiscHero(store, disc, tracks.size, onPlay = {
@@ -169,6 +172,16 @@ fun DiscScreen(
                 }
             }
         }
+        YorshScreenHeader(
+            title = disc.name,
+            subtitle = "${disc.type.name} • ${tracks.size} FAIXA${if (tracks.size == 1) "" else "S"}${folder?.let { " • ${it.name}" }.orEmpty()}",
+            hazeState = hazeState,
+            collapse = collapse,
+            onBack = onBack,
+            trailing = {
+                CircleButton(Icons.Rounded.Add, { addAudio() }, size = 42.dp, filled = true)
+            }
+        )
 
         if (message != null) {
             MessagePill(message!!, Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp))

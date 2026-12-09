@@ -55,6 +55,7 @@ kotlin {
                 implementation("io.ktor:ktor-client-core:3.0.3")
                 implementation("io.ktor:ktor-client-cio:3.0.3")
                 implementation("net.jthink:jaudiotagger:3.0.1")
+                implementation("dev.chrisbanes.haze:haze:1.5.4")
             }
         }
 

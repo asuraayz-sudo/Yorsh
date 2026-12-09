@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,28 +56,17 @@ fun SyncScreen(store: YorshStore) {
     var manualHost by remember { mutableStateOf("") }
     var showManual by remember { mutableStateOf(false) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 30.dp)
-    ) {
-        item {
-            Text(
-                "Sincronizar.",
-                color = YorshColors.TextPrimary,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-1.2).sp
-            )
-            Spacer(Modifier.height(7.dp))
-            Text(
-                "Passe músicas do PC para o Android — ou o contrário — pela sua rede local.",
-                color = YorshColors.TextTertiary,
-                fontSize = 13.sp,
-                lineHeight = 19.sp
-            )
-            Spacer(Modifier.height(22.dp))
-        }
+    val listState = rememberLazyListState()
+    val hazeState = rememberFrostedState()
+    val collapse = rememberHeaderCollapse(listState)
 
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().frostSource(hazeState)) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = HeaderContentTopPadding, bottom = 30.dp)
+        ) {
         item {
             MonoLabel("SERVIDOR NESTE DISPOSITIVO")
             Spacer(Modifier.height(8.dp))
@@ -304,6 +294,13 @@ fun SyncScreen(store: YorshStore) {
                 )
             }
         }
+        }
+        YorshScreenHeader(
+            title = "Sincronizar",
+            subtitle = "Android e Windows pela sua rede local",
+            hazeState = hazeState,
+            collapse = collapse
+        )
     }
 }
 

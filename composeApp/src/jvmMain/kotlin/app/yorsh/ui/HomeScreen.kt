@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -64,47 +65,22 @@ fun HomeScreen(
     var editing by remember { mutableStateOf<Folder?>(null) }
     var deleting by remember { mutableStateOf<Folder?>(null) }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            YorshMark(30.dp)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("YORSH", color = YorshColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                MonoLabel("uploader local")
-            }
-            CircleButton(Icons.Rounded.CloudUpload, onOpenSync, size = 42.dp, filled = true)
-            Spacer(Modifier.width(8.dp))
-            Avatar(profile.avatar, profile.name, size = 42.dp, modifier = Modifier.pressable(onClick = onOpenSettings))
-        }
+    val listState = rememberLazyGridState()
+    val hazeState = rememberFrostedState()
+    val collapse = rememberHeaderCollapse(listState)
+    val subtitle = if (store.sync.connected) {
+        "CONECTADO • ${store.sync.connectedName.orEmpty()}"
+    } else {
+        "${folders.size} PASTA${if (folders.size == 1) "" else "S"} • ARQUIVO LOCAL"
+    }
 
-        Column(Modifier.padding(horizontal = 20.dp)) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                "Sua biblioteca.",
-                color = YorshColors.TextPrimary,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-1.2).sp
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StatusDot(store.sync.connected)
-                Spacer(Modifier.width(7.dp))
-                MonoLabel(
-                    if (store.sync.connected) "CONECTADO • ${store.sync.connectedName.orEmpty()}"
-                    else "${folders.size} PASTA${if (folders.size == 1) "" else "S"} • ARQUIVO LOCAL"
-                )
-            }
-            Spacer(Modifier.height(18.dp))
-        }
-
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().frostSource(hazeState)) {
         LazyVerticalGrid(
+            state = listState,
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 26.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = HeaderContentTopPadding, bottom = 26.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
@@ -135,6 +111,18 @@ fun HomeScreen(
                 AddFolderCard { creating = true }
             }
         }
+        }
+        YorshScreenHeader(
+            title = "Sua biblioteca",
+            subtitle = subtitle,
+            hazeState = hazeState,
+            collapse = collapse,
+            trailing = {
+                CircleButton(Icons.Rounded.CloudUpload, onOpenSync, size = 42.dp, filled = true)
+                Spacer(Modifier.width(8.dp))
+                Avatar(profile.avatar, profile.name, size = 42.dp, modifier = Modifier.pressable(onClick = onOpenSettings))
+            }
+        )
     }
 
     if (creating) {

@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -72,19 +73,17 @@ fun FolderScreen(
     var editing by remember { mutableStateOf<Disc?>(null) }
     var deleting by remember { mutableStateOf<Disc?>(null) }
 
-    Column(Modifier.fillMaxSize()) {
-        TopBar(
-            title = "Pasta",
-            subtitle = folder.name,
-            onBack = onBack,
-            actions = {
-                CircleButton(Icons.Rounded.Add, { creating = true }, size = 42.dp, filled = true)
-            }
-        )
+    val listState = rememberLazyGridState()
+    val hazeState = rememberFrostedState()
+    val collapse = rememberHeaderCollapse(listState)
+
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().frostSource(hazeState)) {
         LazyVerticalGrid(
+            state = listState,
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 26.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = HeaderContentTopPadding, bottom = 26.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
@@ -140,6 +139,17 @@ fun FolderScreen(
                 AddDiscCard { creating = true }
             }
         }
+        }
+        YorshScreenHeader(
+            title = folder.name,
+            subtitle = "${discs.size} DISCO${if (discs.size == 1) "" else "S"} • ${folderCreatedText(folder)}",
+            hazeState = hazeState,
+            collapse = collapse,
+            onBack = onBack,
+            trailing = {
+                CircleButton(Icons.Rounded.Add, { creating = true }, size = 42.dp, filled = true)
+            }
+        )
     }
 
     if (creating) DiscEditorDialog(store, folder.id, null) { creating = false }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Download
@@ -56,21 +57,17 @@ fun SettingsScreen(store: YorshStore) {
     var updateMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 34.dp)
-    ) {
-        item {
-            Text(
-                "Ajustes.",
-                color = YorshColors.TextPrimary,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-1.2).sp
-            )
-            Spacer(Modifier.height(20.dp))
-        }
+    val listState = rememberLazyListState()
+    val hazeState = rememberFrostedState()
+    val collapse = rememberHeaderCollapse(listState)
 
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().frostSource(hazeState)) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = HeaderContentTopPadding, bottom = 34.dp)
+        ) {
         item {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -228,6 +225,13 @@ fun SettingsScreen(store: YorshStore) {
                 MonoLabel("YORSH • v${appVersion()} • LOCAL FIRST")
             }
         }
+        }
+        YorshScreenHeader(
+            title = "Ajustes",
+            subtitle = "Perfil, Google, sincronização e atualização",
+            hazeState = hazeState,
+            collapse = collapse
+        )
     }
 
     if (editingProfile) {
