@@ -31,9 +31,9 @@ class SyncClient(
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val client = HttpClient(CIO) {
         install(HttpTimeout) {
-            requestTimeoutMillis = 30000
+            requestTimeoutMillis = 600000
             connectTimeoutMillis = 8000
-            socketTimeoutMillis = 60000
+            socketTimeoutMillis = 600000
         }
     }
 
