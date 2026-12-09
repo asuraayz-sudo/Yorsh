@@ -244,25 +244,9 @@ class SyncManager(private val store: YorshStore) {
             while (isActive) {
                 delay(20000)
                 if (connected && !busy) {
-                    runCatching { pullOnly() }
+                    runCatching { fullSyncInternal() }
                 }
             }
-        }
-    }
-
-    private suspend fun pullOnly() {
-        syncMutex.withLock {
-            val c = client ?: return
-            val remote = c.library()
-            store.mergePayload(remote)
-            val missing = remote.tracks.filter { !store.hasLocalFile(it) }
-            if (missing.isEmpty()) return
-            for ((index, track) in missing.withIndex()) {
-                status = "Recebendo ${index + 1}/${missing.size} · ${track.title}"
-                val bytes = c.download(track.id)
-                store.importDownloaded(track, bytes)
-            }
-            status = "Sincronizado · ${missing.size} faixa(s) recebida(s)"
         }
     }
 

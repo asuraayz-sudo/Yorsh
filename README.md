@@ -29,13 +29,20 @@ O botão usa **Credential Manager** no Android. Para funcionar, informe em **Aju
 2. Crie um **OAuth client ID** do tipo *Web application*.
 3. Copie o Client ID (`xxxxx.apps.googleusercontent.com`) e cole em Ajustes.
 
+Também crie um **OAuth client ID do tipo Android** com o package `app.yorsh` e o SHA-1 da assinatura:
+
+```
+5B:9B:8A:F6:9B:66:9F:E8:92:96:63:0B:7F:AE:D6:DA:C4:77:E5:79
+```
+
 Sem Client ID, use o **modo offline** — a biblioteca, o player e a sincronização funcionam normalmente. No Windows, use o modo offline (o Credential Manager é Android).
 
 ## Sincronizar
 
 1. Android: **Sincronizar → Iniciar servidor**. Aparece um código de 6 dígitos.
 2. Windows: **Sincronizar → digite o código → Conectar**. (Ou o contrário.)
-3. As faixas adicionadas de qualquer lado vão para o outro. Use **Sincronizar agora** para forçar.
+3. As faixas adicionadas de qualquer lado vão para o outro em até 20 segundos. Use **Sincronizar agora** para forçar.
+4. Exclusões também são propagadas (tombstones), então uma faixa apagada não volta na próxima sincronização.
 
 Requisitos: mesma rede Wi-Fi/LAN, portas `47821–47832` (HTTP) e `47824/UDP` (descoberta). Se a rede bloquear broadcast, use o campo **IP manual**.
 

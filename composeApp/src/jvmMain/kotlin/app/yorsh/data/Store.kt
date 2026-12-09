@@ -146,11 +146,13 @@ class YorshStore {
         val discIds = discs.map { it.id }.toSet()
         val gone = data.tracks.filter { it.discId in discIds }
         gone.forEach { audioFile(it).delete() }
+        val tomb = (listOf(id) + discIds + gone.map { it.id })
         commit(
             data.copy(
                 folders = data.folders.filterNot { it.id == id },
                 discs = data.discs.filterNot { it.folderId == id },
-                tracks = data.tracks.filterNot { it.discId in discIds }
+                tracks = data.tracks.filterNot { it.discId in discIds },
+                deleted = (data.deleted + tomb).distinct().takeLast(2000)
             )
         )
     }
@@ -186,7 +188,13 @@ class YorshStore {
     fun deleteDisc(id: String) {
         val gone = data.tracks.filter { it.discId == id }
         gone.forEach { audioFile(it).delete() }
-        commit(data.copy(discs = data.discs.filterNot { it.id == id }, tracks = data.tracks.filterNot { it.discId == id }))
+        commit(
+            data.copy(
+                discs = data.discs.filterNot { it.id == id },
+                tracks = data.tracks.filterNot { it.discId == id },
+                deleted = (data.deleted + listOf(id) + gone.map { it.id }).distinct().takeLast(2000)
+            )
+        )
     }
 
     fun addTrack(discId: String, sourcePath: String, titleOverride: String? = null): Track? {
@@ -236,7 +244,12 @@ class YorshStore {
 
     fun deleteTrack(id: String) {
         data.tracks.firstOrNull { it.id == id }?.let { audioFile(it).delete() }
-        commit(data.copy(tracks = data.tracks.filterNot { it.id == id }))
+        commit(
+            data.copy(
+                tracks = data.tracks.filterNot { it.id == id },
+                deleted = (data.deleted + id).distinct().takeLast(2000)
+            )
+        )
     }
 
     fun track(id: String?): Track? = data.tracks.firstOrNull { it.id == id }
@@ -257,33 +270,42 @@ class YorshStore {
         serverId = data.settings.serverId,
         folders = data.folders,
         discs = data.discs,
-        tracks = data.tracks
+        tracks = data.tracks,
+        deleted = data.deleted
     )
 
     fun libraryForServer(): LibraryPayload = snapshot()
 
     suspend fun mergePayload(payload: LibraryPayload) = withContext(Dispatchers.Main.immediate) {
-        val folders = data.folders.toMutableList()
-        payload.folders.forEach { incoming ->
+        val deleted = (data.deleted + payload.deleted).distinct().takeLast(2000)
+        val gone = deleted.toSet()
+        val removed = data.tracks.filter { it.id in gone }
+        withContext(Dispatchers.IO) { removed.forEach { runCatching { audioFile(it).delete() } } }
+
+        val folders = data.folders.filterNot { it.id in gone }.toMutableList()
+        payload.folders.filterNot { it.id in gone }.forEach { incoming ->
             val index = folders.indexOfFirst { it.id == incoming.id }
             if (index < 0) folders.add(incoming)
             else if (folders[index].name.isBlank()) folders[index] = incoming
         }
         val folderIds = folders.map { it.id }.toSet()
-        val discs = data.discs.toMutableList()
-        payload.discs.filter { it.folderId in folderIds }.forEach { incoming ->
+        val discs = data.discs.filterNot { it.id in gone }.toMutableList()
+        payload.discs.filter { it.folderId in folderIds && it.id !in gone }.forEach { incoming ->
             val index = discs.indexOfFirst { it.id == incoming.id }
             if (index < 0) discs.add(incoming)
             else if (discs[index].name.isBlank()) discs[index] = incoming
         }
         val discIds = discs.map { it.id }.toSet()
-        val tracks = data.tracks.toMutableList()
-        payload.tracks.filter { it.discId in discIds }.forEach { incoming ->
-            if (tracks.none { it.id == incoming.id }) {
+        val tracks = data.tracks.filterNot { it.id in gone }.toMutableList()
+        payload.tracks.filter { it.discId in discIds && it.id !in gone }.forEach { incoming ->
+            val index = tracks.indexOfFirst { it.id == incoming.id }
+            if (index < 0) {
                 tracks.add(incoming.copy(file = "${incoming.id}.${incoming.ext.ifBlank { "mp3" }}"))
+            } else if (tracks[index].durationMs <= 0 && incoming.durationMs > 0) {
+                tracks[index] = tracks[index].copy(durationMs = incoming.durationMs)
             }
         }
-        commit(data.copy(folders = folders, discs = discs, tracks = tracks))
+        commit(data.copy(folders = folders, discs = discs, tracks = tracks, deleted = deleted))
     }
 
     suspend fun saveUploaded(trackId: String, bytes: ByteArray, ext: String) = withContext(Dispatchers.Main.immediate) {
@@ -298,7 +320,7 @@ class YorshStore {
         val ext = meta.ext.ifBlank { "mp3" }
         val file = File(audioDir, "${meta.id}.$ext")
         withContext(Dispatchers.IO) { file.writeBytes(bytes) }
-        val fixed = meta.copy(file = file.name, size = file.length(), durationMs = if (meta.durationMs > 0) meta.durationMs else meta.durationMs)
+        val fixed = meta.copy(file = file.name, size = file.length())
         commit(data.copy(tracks = data.tracks.map { if (it.id == fixed.id) fixed else it }))
     }
 

@@ -66,6 +66,7 @@ data class AppData(
     val folders: List<Folder> = emptyList(),
     val discs: List<Disc> = emptyList(),
     val tracks: List<Track> = emptyList(),
+    val deleted: List<String> = emptyList(),
     val settings: Settings = Settings()
 )
 
@@ -95,7 +96,8 @@ data class LibraryPayload(
     val serverId: String = "",
     val folders: List<Folder> = emptyList(),
     val discs: List<Disc> = emptyList(),
-    val tracks: List<Track> = emptyList()
+    val tracks: List<Track> = emptyList(),
+    val deleted: List<String> = emptyList()
 )
 
 @Serializable
