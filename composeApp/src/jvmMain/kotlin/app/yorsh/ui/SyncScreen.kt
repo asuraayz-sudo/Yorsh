@@ -295,6 +295,7 @@ fun SyncScreen(store: YorshStore) {
             }
         }
         }
+        }
         YorshScreenHeader(
             title = "Sincronizar",
             subtitle = "Android e Windows pela sua rede local",

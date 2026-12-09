@@ -226,6 +226,7 @@ fun SettingsScreen(store: YorshStore) {
             }
         }
         }
+        }
         YorshScreenHeader(
             title = "Ajustes",
             subtitle = "Perfil, Google, sincronização e atualização",
