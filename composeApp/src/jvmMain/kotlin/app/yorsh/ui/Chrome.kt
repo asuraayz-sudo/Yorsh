@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
@@ -208,7 +210,7 @@ fun SquareImagePicker(
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(
-                    androidx.compose.material.icons.Icons.Rounded.Image,
+                    Icons.Rounded.Image,
                     null,
                     tint = YorshColors.TextTertiary,
                     modifier = Modifier.size(22.dp)
@@ -234,7 +236,7 @@ fun TrackArt(track: Track, discImage: String?, size: androidx.compose.ui.unit.Dp
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    androidx.compose.material.icons.Icons.Rounded.MusicNote,
+                    Icons.Rounded.MusicNote,
                     null,
                     tint = YorshColors.TextTertiary,
                     modifier = Modifier.size(size * 0.4f)

@@ -179,7 +179,7 @@ class SyncManager(private val store: YorshStore) {
             client?.close()
             client = active
             connected = true
-            connectedName = activeName.ifBlank { settings.lastServerName }
+            connectedName = activeName?.takeIf { it.isNotBlank() } ?: settings.lastServerName ?: "servidor"
             status = "Conectado a ${connectedName ?: "servidor"}"
             runCatching { fullSyncInternal() }
             startAutoPull()

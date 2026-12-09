@@ -13,7 +13,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.cio.CIO
-import io.ktor.server.engine.ApplicationEngine
+import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveText
@@ -37,7 +37,7 @@ class SyncServer(
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val token = LanDiscovery.tokenFor(serverId, code)
-    private var engine: ApplicationEngine? = null
+    private var engine: EmbeddedServer<*, *>? = null
     private var beacon: BeaconSender? = null
 
     var running = false
@@ -95,7 +95,7 @@ class SyncServer(
                 val body = runCatching { call.receiveText() }.getOrDefault("")
                 val request = runCatching { json.decodeFromString<PairRequest>(body) }.getOrNull()
                 if (request == null || request.code.trim() != code) {
-                    call.respond(HttpStatusCode.Forbidden, "Código inválido")
+                    call.respondText("Código inválido", status = HttpStatusCode.Forbidden)
                     return@post
                 }
                 call.respondText(
@@ -123,7 +123,7 @@ class SyncServer(
                 val body = runCatching { call.receiveText() }.getOrDefault("")
                 val payload = runCatching { json.decodeFromString<LibraryPayload>(body) }.getOrNull()
                 if (payload == null) {
-                    call.respond(HttpStatusCode.BadRequest, "Biblioteca inválida")
+                    call.respondText("Biblioteca inválida", status = HttpStatusCode.BadRequest)
                     return@post
                 }
                 store.mergePayload(payload)
@@ -141,13 +141,13 @@ class SyncServer(
                     return@put
                 }
                 val id = call.parameters["id"] ?: run {
-                    call.respond(HttpStatusCode.BadRequest)
+                    call.respondText("Requisição inválida", status = HttpStatusCode.BadRequest)
                     return@put
                 }
                 val ext = call.request.queryParameters["ext"] ?: "mp3"
                 val bytes = runCatching { call.receive<ByteArray>() }.getOrNull()
                 if (bytes == null || bytes.isEmpty()) {
-                    call.respond(HttpStatusCode.BadRequest, "Arquivo vazio")
+                    call.respondText("Arquivo vazio", status = HttpStatusCode.BadRequest)
                     return@put
                 }
                 store.saveUploaded(id, bytes, ext)
@@ -160,7 +160,7 @@ class SyncServer(
                     return@get
                 }
                 val id = call.parameters["id"] ?: run {
-                    call.respond(HttpStatusCode.BadRequest)
+                    call.respondText("Requisição inválida", status = HttpStatusCode.BadRequest)
                     return@get
                 }
                 val file = store.trackFile(id)

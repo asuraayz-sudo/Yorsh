@@ -127,7 +127,7 @@ fun SyncScreen(store: YorshStore) {
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    sync.serverHosts.forEach { host ->
+                    for (host in sync.serverHosts) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(4.dp).clip(RoundedCornerShape(2.dp)).background(YorshColors.TextTertiary))
                             Spacer(Modifier.width(7.dp))
